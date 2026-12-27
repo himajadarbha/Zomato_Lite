@@ -1,6 +1,6 @@
 import 'server-only';
 import { db } from './db';
-import { PAGE_SIZE, type Option, type Restaurant, type Review, type ReviewPage } from './shared';
+import { PAGE_SIZE, type Option, type Restaurant, type RestaurantSummary, type Review, type ReviewPage } from './shared';
 
 export async function getRestaurant(slug: string): Promise<Restaurant | null> {
   const found = await db().query('select id, slug, name, cover_url from restaurants where slug = $1', [slug]);
@@ -38,6 +38,44 @@ export async function getRestaurant(slug: string): Promise<Restaurant | null> {
     foodScore: s.food_score,
     restaurantScore: s.restaurant_score,
   };
+}
+
+/** Every restaurant with its scores and latest written review. Best rated first, unrated last. */
+export async function listRestaurants(): Promise<RestaurantSummary[]> {
+  const { rows } = await db().query(
+    `select r.slug, r.name, r.cover_url, o.cuisines, o.areas, s.*, l.reviewer_name, l.body
+     from restaurants r
+     cross join lateral (
+       select coalesce(array_agg(label order by sort_order, label) filter (where kind = 'cuisine'), '{}') as cuisines,
+              coalesce(array_agg(label order by sort_order, label) filter (where kind = 'area'), '{}')    as areas
+       from dropdown_options where restaurant_id = r.id and active
+     ) o
+     cross join lateral (
+       select count(*)::int                                                 as review_count,
+              round(avg(food_rating), 1)::float                             as food_score,
+              round(avg(restaurant_rating), 1)::float                       as restaurant_score,
+              round(avg((food_rating + restaurant_rating) / 2.0), 1)::float as overall_score
+       from reviews where restaurant_id = r.id and status = 'published'
+     ) s
+     left join lateral (
+       select reviewer_name, body from reviews
+       where restaurant_id = r.id and status = 'published' and body is not null
+       order by created_at desc, id desc limit 1
+     ) l on true
+     order by s.overall_score desc nulls last, s.review_count desc, r.name`,
+  );
+  return rows.map((row) => ({
+    slug: row.slug,
+    name: row.name,
+    coverUrl: row.cover_url,
+    cuisines: row.cuisines,
+    areas: row.areas,
+    reviewCount: row.review_count,
+    overallScore: row.overall_score,
+    foodScore: row.food_score,
+    restaurantScore: row.restaurant_score,
+    latest: row.body ? { name: row.reviewer_name ?? 'Guest', body: row.body } : null,
+  }));
 }
 
 export const REVIEW_COLUMNS = `

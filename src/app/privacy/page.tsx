@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { DEFAULT_SLUG } from '@/lib/shared';
 
 export const metadata: Metadata = { title: 'Privacy and contact' };
 
@@ -8,8 +7,8 @@ export default function PrivacyPage() {
   const email = process.env.CONTACT_EMAIL;
   return (
     <main className="narrow prose">
-      <Link className="back" href={`/restaurant/${DEFAULT_SLUG}`}>
-        Back to Bangalore Bistro
+      <Link className="back" href="/">
+        All restaurants
       </Link>
       <h1>Privacy and contact</h1>
 
@@ -37,7 +36,7 @@ export default function PrivacyPage() {
       <p>
         {email ? (
           <>
-            Email <a href={`mailto:${email}`}>{email}</a> with the date of your review and what it says.
+            Email <a href={`mailto:${email}`}>{email}</a> with the restaurant, the date of your review and what it says.
           </>
         ) : (
           'Ask a member of staff at the restaurant.'

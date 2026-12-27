@@ -1,6 +1,6 @@
-# Bangalore Bistro reviews
+# Bangalore restaurant reviews
 
-A mobile-first page where diners rate the food and the restaurant separately, pick their cuisine and area, and can add a written review.
+Diners browse a few Bangalore restaurants, compare their scores, and review the food and the restaurant separately, with their cuisine and area.
 
 Built with Next.js and Postgres (Neon), for hosting on Vercel.
 
@@ -33,15 +33,15 @@ After changing a variable, redeploy for it to take effect.
 - Clear test reviews with the last block in `db/03_manage.sql`.
 - Replace the placeholder cuisines and areas, also with `db/03_manage.sql`.
 - Recommended: switch the live app to a limited database user with `db/02_app_user.sql`.
-- Make the QR codes point to `https://YOUR-LINK/?src=table` and `https://YOUR-LINK/?src=bill`, so reviews can be counted by location.
+- Make the QR codes point to `https://YOUR-LINK/restaurant/bangalore-bistro?src=table` and `...?src=bill`, using each restaurant's own address, so reviews can be counted by location.
 
 If your database is not in Singapore, change `sin1` in `vercel.json` to the Vercel region nearest to it, and update "Where it is stored" in `src/app/privacy/page.tsx`.
 
 ## Running it day to day
 
-- **Check held reviews, hide abuse, change dropdown options:** `db/03_manage.sql`
+- **Check held reviews, hide abuse, add restaurants, change dropdown options:** `db/03_manage.sql`
 - **See the launch metrics:** `db/04_metrics.sql`
-- **Change the cover:** put an image address in `cover_url` in the `restaurants` table. Without one, the page shows its own illustration.
+- **Change the cover:** put an image address in `cover_url` in the `restaurants` table. Without one, the page shows an illustration. New restaurants share Bangalore Bistro's until one is drawn in `src/components/Scene.tsx`.
 - **Change the blocked words:** `src/lib/moderation.ts`
 
 ## Working on the code

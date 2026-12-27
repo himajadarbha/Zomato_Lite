@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { cookies } from 'next/headers';
 import { after } from 'next/server';
 import { recordEvent } from '@/lib/events';
@@ -70,7 +70,10 @@ export async function POST(request: Request, { params }: Params) {
     }
 
     const { status, review } = outcome.result;
-    if (status === 'published') revalidatePath(`/restaurant/${slug}`);
+    if (status === 'published') {
+      revalidatePath(`/restaurant/${slug}`);
+      revalidateTag('restaurants', { expire: 0 });
+    }
     if (outcome.kind === 'created') {
       after(() =>
         recordEvent(slug, 'review_submitted', source, {

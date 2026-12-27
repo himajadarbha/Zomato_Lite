@@ -31,7 +31,12 @@ export default async function RestaurantPage({ params }: Props) {
 
   return (
     <PostedProvider slug={slug}>
-      <Scene coverUrl={restaurant.coverUrl} />
+      <nav className="top">
+        <Link className="back" href="/">
+          All restaurants
+        </Link>
+      </nav>
+      <Scene slug={slug} coverUrl={restaurant.coverUrl} />
       <main className="restaurant-page">
         <div className="side">
           <div className="restaurant">

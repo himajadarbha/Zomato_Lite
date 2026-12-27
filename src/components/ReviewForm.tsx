@@ -107,7 +107,7 @@ export function ReviewForm({ slug, restaurantName, cuisines, areas }: Props) {
       <Link className="back" href={`/restaurant/${slug}`}>
         Back to {restaurantName}
       </Link>
-      <h1>Write a review</h1>
+      <h1>Review {restaurantName}</h1>
       <form className="form" onSubmit={submit} noValidate>
         {alert && (
           <p className="alert" role="alert" tabIndex={-1} ref={alertRef}>

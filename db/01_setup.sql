@@ -56,25 +56,39 @@ create table if not exists events (
 );
 create index if not exists events_name on events (restaurant_id, name, created_at desc);
 
-insert into restaurants (slug, name)
-values ('bangalore-bistro', 'Bangalore Bistro')
+insert into restaurants (slug, name) values
+  ('bangalore-bistro', 'Bangalore Bistro'),
+  ('ludhiana-bites', 'Ludhiana Bites'),
+  ('north-indian-dhaba', 'North Indian Dhaba'),
+  ('south-ruchulu', 'South Ruchulu')
 on conflict (slug) do nothing;
 
--- Placeholder options: change these with db/03_manage.sql
+-- Placeholder cuisines and areas for each restaurant: change these with db/03_manage.sql
 insert into dropdown_options (restaurant_id, kind, label, sort_order)
 select r.id, o.kind, o.label, o.sort_order
-from restaurants r
-cross join (values
-  ('cuisine', 'North Indian', 1),
-  ('cuisine', 'South Indian', 2),
-  ('cuisine', 'Continental', 3),
-  ('cuisine', 'Chinese', 4),
-  ('cuisine', 'Italian', 5),
-  ('area', 'Indiranagar', 1),
-  ('area', 'Koramangala', 2),
-  ('area', 'Whitefield', 3),
-  ('area', 'HSR Layout', 4),
-  ('area', 'Jayanagar', 5)
-) as o(kind, label, sort_order)
-where r.slug = 'bangalore-bistro'
+from (values
+  ('bangalore-bistro', 'cuisine', 'North Indian', 1),
+  ('bangalore-bistro', 'cuisine', 'South Indian', 2),
+  ('bangalore-bistro', 'cuisine', 'Continental', 3),
+  ('bangalore-bistro', 'cuisine', 'Chinese', 4),
+  ('bangalore-bistro', 'cuisine', 'Italian', 5),
+  ('bangalore-bistro', 'area', 'Indiranagar', 1),
+  ('bangalore-bistro', 'area', 'Koramangala', 2),
+  ('bangalore-bistro', 'area', 'Whitefield', 3),
+  ('bangalore-bistro', 'area', 'HSR Layout', 4),
+  ('bangalore-bistro', 'area', 'Jayanagar', 5),
+  ('ludhiana-bites', 'cuisine', 'Punjabi', 1),
+  ('ludhiana-bites', 'cuisine', 'Street food', 2),
+  ('ludhiana-bites', 'area', 'Koramangala', 1),
+  ('ludhiana-bites', 'area', 'HSR Layout', 2),
+  ('north-indian-dhaba', 'cuisine', 'North Indian', 1),
+  ('north-indian-dhaba', 'cuisine', 'Tandoori', 2),
+  ('north-indian-dhaba', 'area', 'Whitefield', 1),
+  ('north-indian-dhaba', 'area', 'Indiranagar', 2),
+  ('south-ruchulu', 'cuisine', 'Andhra', 1),
+  ('south-ruchulu', 'cuisine', 'South Indian', 2),
+  ('south-ruchulu', 'area', 'Jayanagar', 1),
+  ('south-ruchulu', 'area', 'Indiranagar', 2)
+) as o(slug, kind, label, sort_order)
+join restaurants r on r.slug = o.slug
 on conflict (restaurant_id, kind, label) do nothing;

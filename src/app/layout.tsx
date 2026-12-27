@@ -4,8 +4,8 @@ import '@fontsource-variable/figtree';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Bangalore Bistro reviews', template: '%s | Bangalore Bistro' },
-  description: 'Ratings and reviews of the food and the restaurant, from people who ate at Bangalore Bistro.',
+  title: { default: 'Bangalore restaurant reviews', template: '%s | Bangalore restaurant reviews' },
+  description: 'Browse restaurants in Bangalore and see how diners rate the food and the restaurant.',
 };
 
 export const viewport: Viewport = { themeColor: '#dcebe3' };

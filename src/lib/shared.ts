@@ -1,6 +1,5 @@
 // Types and rules used by both the server and the browser.
 
-export const DEFAULT_SLUG = 'bangalore-bistro';
 export const BODY_MAX = 500;
 export const NAME_MAX = 40;
 export const PAGE_SIZE = 10;
@@ -21,6 +20,12 @@ export type Restaurant = {
   foodScore: number | null;
   restaurantScore: number | null;
 };
+
+/** One restaurant in the list on the first page. */
+export type RestaurantSummary = Pick<
+  Restaurant,
+  'slug' | 'name' | 'coverUrl' | 'reviewCount' | 'overallScore' | 'foodScore' | 'restaurantScore'
+> & { cuisines: string[]; areas: string[]; latest: { name: string; body: string } | null };
 
 export type Review = {
   id: string;

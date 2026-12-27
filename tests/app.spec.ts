@@ -19,7 +19,7 @@ let areaId = 0;
 test.beforeEach(async ({ request }) => {
   await pool.query('truncate reviews, events');
   await pool.query('update dropdown_options set active = true');
-  const { rows } = await pool.query('select id, kind from dropdown_options order by kind, sort_order');
+  const { rows } = await pool.query("select o.id, o.kind from dropdown_options o join restaurants r on r.id = o.restaurant_id where r.slug = 'bangalore-bistro' order by o.kind, o.sort_order");
   cuisineId = rows.find((r) => r.kind === 'cuisine').id;
   areaId = rows.find((r) => r.kind === 'area').id;
   // Publish and clear one review so the cached page matches the empty table.
@@ -284,7 +284,7 @@ test('dates show in India time', async ({ page, request }) => {
 
 test('QR tags and usage counts are recorded', async ({ page }) => {
   await page.goto('/?src=table');
-  await expect(page).toHaveURL(/restaurant\/bangalore-bistro\?src=table/);
+  await page.getByRole('link', { name: 'Bangalore Bistro' }).click();
   await page.getByRole('link', { name: 'Write a review' }).click();
   await page.getByLabel('Cuisine you ate').selectOption('Italian');
   await page.getByLabel('Area you visited').selectOption('Whitefield');
@@ -299,10 +299,70 @@ test('QR tags and usage counts are recorded', async ({ page }) => {
   expect((await pool.query('select source from reviews')).rows[0].source).toBe('table');
 });
 
+test('the first page lists four restaurants, best rated first, with the latest review', async ({ page, request }) => {
+  await seed(2, 4, 4);
+  await post(request, { foodRating: 5, restaurantRating: 4, body: 'Loved it', name: 'Asha' }, '10.10.0.1');
+  await post(request, { foodRating: 5, restaurantRating: 4 }, '10.10.0.2'); // newer, but has no words
+  await page.goto('/');
+  await expect(page.locator('.place h2')).toHaveText([
+    'Bangalore Bistro', 'Ludhiana Bites', 'North Indian Dhaba', 'South Ruchulu',
+  ]);
+  const bistro = page.locator('.place').first();
+  await expect(bistro).toContainText('4.3');
+  await expect(bistro).toContainText('4 reviews');
+  await expect(bistro.locator('.place-latest')).toHaveText('Loved itAsha');
+  await expect(page.locator('.place').nth(1)).toContainText('No reviews yet. Be the first.');
+});
+
+test('restaurants can be filtered by cuisine and area', async ({ page }) => {
+  await page.goto('/');
+  const names = page.locator('.place h2');
+  await page.getByLabel('Cuisine').selectOption('Andhra');
+  await expect(names).toHaveText(['South Ruchulu']);
+  await page.getByLabel('Area').selectOption('Whitefield');
+  await expect(page.getByText('No restaurant here serves that cuisine in that area.')).toBeVisible();
+  await page.getByRole('button', { name: 'Show all restaurants' }).click();
+  await expect(names).toHaveCount(4);
+  await page.getByLabel('Area').selectOption('Koramangala');
+  await expect(names).toHaveText(['Bangalore Bistro', 'Ludhiana Bites']);
+});
+
+test('browse, open a restaurant, review it, and see it on the first page', async ({ page }) => {
+  for (const [name, cuisine, area] of [
+    ['South Ruchulu', 'Andhra', 'Jayanagar'],
+    ['Ludhiana Bites', 'Punjabi', 'HSR Layout'], // the same diner can review a second restaurant that day
+  ]) {
+    await page.goto('/');
+    await page.locator('.place', { hasText: name }).click({ position: { x: 20, y: 20 } });
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+    await page.getByRole('link', { name: 'Write a review' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Review ${name}`);
+    await page.getByLabel('Cuisine you ate').selectOption(cuisine);
+    await page.getByLabel('Area you visited').selectOption(area);
+    await page.getByRole('radio', { name: 'Food, 5 of 5, Excellent' }).check();
+    await page.getByRole('radio', { name: 'Restaurant, 4 of 5, Very good' }).check();
+    await page.getByLabel('Your review (optional)').fill(`Went to ${name}`);
+    await submit(page).click();
+    await expect(page.getByText('Thanks, your review is live.')).toBeVisible();
+    await page.getByRole('link', { name: 'All restaurants' }).click();
+    await expect(page.locator('.place', { hasText: `Went to ${name}` })).toContainText('4.5');
+  }
+  const { rows } = await pool.query('select count(*)::int n, count(distinct restaurant_id)::int r from reviews');
+  expect(rows[0]).toEqual({ n: 2, r: 2 });
+});
+
+test("one restaurant's options are refused by another", async ({ request }) => {
+  const response = await request.post('/api/restaurants/south-ruchulu/reviews', {
+    data: { cuisineId, areaId, foodRating: 5, restaurantRating: 5, submissionKey: randomUUID() },
+    headers: { origin, 'x-forwarded-for': '10.11.0.1', cookie: '' },
+  });
+  expect(response.status()).toBe(400);
+});
+
 test('layout: no sideways scrolling, and tap targets of at least 44 px @screen', async ({ page, request }, info) => {
   await seed(11, 5, 4);
   await post(request, { body: 'Loved the dosa. '.repeat(12), name: 'A'.repeat(40) }, '10.0.1.1');
-  for (const path of [home, `${home}/review`, '/privacy']) {
+  for (const path of ['/', home, `${home}/review`, '/privacy']) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
@@ -310,6 +370,6 @@ test('layout: no sideways scrolling, and tap targets of at least 44 px @screen',
       const box = await target.boundingBox();
       expect(box!.height, `${path} ${await target.textContent()}`).toBeGreaterThanOrEqual(44);
     }
-    await page.screenshot({ path: `test-results/${info.project.name}${path.replaceAll('/', '_')}.png`, fullPage: true });
+    await page.screenshot({ path: `test-results/${info.project.name}${(path === '/' ? '_home' : path.replaceAll('/', '_'))}.png`, fullPage: true });
   }
 });

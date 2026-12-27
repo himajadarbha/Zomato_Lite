@@ -7,7 +7,7 @@ export default function NotFound() {
         <h1>This page doesn’t exist.</h1>
         <p>The link may be old or mistyped.</p>
         <Link className="button" href="/" prefetch={false}>
-          See Bangalore Bistro reviews
+          See all restaurants
         </Link>
       </div>
     </main>

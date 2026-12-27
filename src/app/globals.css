@@ -68,7 +68,7 @@ a { color: var(--leaf); text-underline-offset: 3px; }
 /* Restaurant page. On phones the button comes last, so it can stay at the bottom of the screen. */
 .restaurant-page { display: flex; flex-direction: column; }
 .side { display: contents; }
-.scene { height: 210px; overflow: hidden; background: linear-gradient(var(--sky) 88.1%, #b9d3c5 88.1%); }
+.scene { height: 210px; overflow: hidden; background: var(--sky); }
 .scene svg, .scene img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .restaurant { padding: 24px 20px 28px; }
@@ -125,6 +125,40 @@ a { color: var(--leaf); text-underline-offset: 3px; }
 .site-footer { padding: 16px 20px 28px; font-size: 0.9375rem; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* First page: the restaurant list */
+.home { max-width: 1120px; margin: 0 auto; padding: 32px 20px 16px; }
+.home > h1 { font-size: 2.25rem; line-height: 1.05; font-weight: 750; letter-spacing: -0.025em; max-width: 14ch; }
+.home-intro { margin-top: 12px; max-width: 46ch; color: var(--quiet); }
+.filters { margin-top: 24px; }
+.places { display: grid; gap: 36px; margin-top: 28px; }
+.place { position: relative; }
+.place .scene { height: 168px; border-radius: 10px; }
+.place-text { padding-top: 14px; }
+.place-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.place h2 { font-size: 1.5rem; line-height: 1.15; letter-spacing: -0.015em; }
+.place h2 a { color: inherit; text-decoration: none; }
+/* The link covers the whole restaurant, so anywhere on it can be tapped. */
+.place h2 a::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
+.place h2 a:focus-visible { outline: none; }
+.place h2 a:focus-visible::after { outline: 3px solid var(--blossom); outline-offset: 6px; }
+.place:hover h2 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.place-score { font: 750 1.75rem/1 var(--display); letter-spacing: -0.03em; }
+.place-meta { color: var(--quiet); font-size: 0.9375rem; }
+.place-ratings { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 8px; }
+.place-none { margin-top: 8px; font-weight: 600; }
+.place-latest { margin: 12px 0 0; padding: 12px 14px; background: #f0f5f2; border-radius: 6px; }
+.place-latest blockquote {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.place-latest figcaption { margin-top: 2px; color: var(--quiet); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.places-none { display: grid; gap: 16px; margin-top: 32px; max-width: 420px; }
+.top { padding: 4px 20px; }
+
 /* Review form */
 .narrow { max-width: 600px; margin: 0 auto; padding: 12px 20px 40px; }
 .narrow > h1 { margin-top: 8px; font-size: 2rem; line-height: 1.08; font-weight: 750; letter-spacing: -0.02em; }
@@ -177,6 +211,13 @@ a { color: var(--leaf); text-underline-offset: 3px; }
 .prose p { margin-top: 6px; max-width: 62ch; }
 
 @media (min-width: 860px) {
+  .home { padding: 56px 32px 24px; }
+  .home > h1 { font-size: 3.25rem; }
+  .filters { max-width: 480px; }
+  .places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 40px; margin-top: 36px; }
+  .place .scene { height: 210px; }
+  .place .scene svg { width: 100%; }
+  .top { max-width: 1120px; margin: 0 auto; padding: 4px 32px; }
   .restaurant-page {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -187,7 +228,7 @@ a { color: var(--leaf); text-underline-offset: 3px; }
     align-items: start;
   }
   .scene { height: 300px; }
-  .scene svg { width: auto; margin: 0 auto; }
+  .scene svg { width: auto; margin: 0 auto; overflow: visible; } /* hills run on to the screen's edges */
   .side { display: block; position: sticky; top: 0; padding: 40px 0; }
   .restaurant { padding: 0; }
   .restaurant h1 { font-size: 3.25rem; }
