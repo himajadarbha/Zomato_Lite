@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+.vercel/
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example

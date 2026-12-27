@@ -1,0 +1,200 @@
+/* Colours come from Bangalore in tabebuia season: pink blossom, rain-tree green, washed morning sky. */
+:root {
+  --ink: #17332a;
+  --quiet: #4d655b;
+  --leaf: #1d5a43;
+  --leaf-deep: #134232;
+  --blossom: #c22f6d;
+  --sky: #dcebe3;
+  --line: #c9d8d0;
+  --field: #6f877d;
+  --paper: #ffffff;
+  --display: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
+  --body: 'Figtree Variable', 'Segoe UI', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--body);
+}
+
+h1, h2, p, dl, dd, ul, fieldset { margin: 0; padding: 0; border: 0; }
+h1, h2 { font-family: var(--display); text-wrap: balance; }
+ul { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--leaf); text-underline-offset: 3px; }
+
+:focus-visible { outline: 3px solid var(--blossom); outline-offset: 3px; border-radius: 4px; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Buttons and links */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--leaf);
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: var(--leaf-deep); }
+.button:disabled { background: #dfe7e3; color: var(--quiet); cursor: not-allowed; }
+.button.plain { background: none; color: var(--leaf); box-shadow: inset 0 0 0 1.5px var(--leaf); }
+.button.plain:hover { background: #eef5f1; }
+
+.back { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Restaurant page. On phones the button comes last, so it can stay at the bottom of the screen. */
+.restaurant-page { display: flex; flex-direction: column; }
+.side { display: contents; }
+.scene { height: 210px; overflow: hidden; background: linear-gradient(var(--sky) 88.1%, #b9d3c5 88.1%); }
+.scene svg, .scene img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.restaurant { padding: 24px 20px 28px; }
+.restaurant h1 { font-size: 2.375rem; line-height: 1.02; font-weight: 750; letter-spacing: -0.025em; }
+
+.scores { margin-top: 20px; }
+.overall { display: flex; align-items: center; gap: 14px; }
+.overall-number {
+  font: 750 3.75rem/0.9 var(--display);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.overall-word { font-size: 1.125rem; font-weight: 650; line-height: 1.3; }
+.overall-count { color: var(--quiet); }
+
+.split { margin-top: 20px; display: grid; gap: 12px; }
+.split > div { display: grid; grid-template-columns: 5.75rem 1fr 2rem; align-items: center; gap: 12px; }
+.split dd { display: contents; }
+.track { height: 8px; border-radius: 4px; background: var(--sky); overflow: hidden; }
+.track > span { display: block; height: 100%; background: var(--blossom); }
+.split strong { text-align: right; font-variant-numeric: tabular-nums; }
+
+.empty { margin-top: 20px; }
+.empty h2 { font-size: 1.375rem; line-height: 1.2; }
+.empty p { margin-top: 6px; color: var(--quiet); }
+
+.cta {
+  order: 1;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.reviews { padding: 12px 20px 28px; }
+.reviews > h2 { font-size: 1.375rem; line-height: 1.2; }
+.review { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.review.mine { margin: 12px -20px 0; padding: 20px; border: 0; background: var(--sky); }
+.review-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.review-name { font-weight: 650; overflow-wrap: anywhere; }
+.review time { color: var(--quiet); font-size: 0.9375rem; white-space: nowrap; }
+.review-place { color: var(--quiet); font-size: 0.9375rem; }
+.review-stars { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; font-size: 0.9375rem; }
+.review-stars > span { display: inline-flex; align-items: center; gap: 6px; }
+.review-body { margin-top: 10px; max-width: 62ch; white-space: pre-line; overflow-wrap: anywhere; }
+.more { margin-top: 24px; }
+
+.stars { display: inline-flex; color: var(--blossom); }
+
+.notice { padding: 16px 20px; background: var(--leaf-deep); color: #fff; font-weight: 600; }
+
+.site-footer { padding: 16px 20px 28px; font-size: 0.9375rem; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Review form */
+.narrow { max-width: 600px; margin: 0 auto; padding: 12px 20px 40px; }
+.narrow > h1 { margin-top: 8px; font-size: 2rem; line-height: 1.08; font-weight: 750; letter-spacing: -0.02em; }
+
+.form { display: grid; gap: 28px; margin-top: 24px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.field { display: grid; gap: 6px; align-content: start; }
+.field label, .rating legend { font-weight: 650; }
+.hint { color: var(--quiet); font-size: 0.9375rem; }
+.field select, .field input, .field textarea {
+  width: 100%;
+  border: 1.5px solid var(--field);
+  border-radius: 8px;
+  background-color: var(--paper);
+  padding: 0 14px;
+}
+.field select, .field input { height: 50px; }
+.field select {
+  appearance: none;
+  padding-right: 36px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%2317332a' stroke-width='2'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+}
+.field textarea { min-height: 116px; padding: 12px 14px; resize: vertical; line-height: 1.45; }
+.field ::placeholder { color: #5f766c; opacity: 1; }
+.counter { text-align: right; color: var(--quiet); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.field [aria-invalid='true'] { border-color: #a61b2b; }
+.error { color: #a61b2b; font-size: 0.9375rem; font-weight: 600; }
+
+.rating legend { padding: 0; font: 700 1.25rem/1.2 var(--display); }
+.rating-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin: 6px 0 0 -5px; }
+.rating-stars { display: flex; }
+.rating-stars label { position: relative; display: grid; place-items: center; width: 44px; height: 48px; cursor: pointer; color: var(--field); }
+.rating-stars label.on { color: var(--blossom); }
+.rating-stars input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.rating-stars label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: -3px; border-radius: 8px; }
+.rating-word { min-width: 5rem; font-weight: 650; }
+
+.alert { padding: 14px 16px; border-radius: 8px; background: #fbe9ec; color: #7d1220; font-weight: 600; }
+.submit-area { display: grid; gap: 10px; }
+.submit-area .hint { text-align: center; }
+
+.message { display: grid; gap: 16px; margin-top: 48px; }
+.message h1 { font-size: 2rem; line-height: 1.1; letter-spacing: -0.02em; }
+.message .button { margin-top: 12px; }
+
+.prose h2 { margin-top: 28px; font-size: 1.25rem; line-height: 1.25; }
+.prose p { margin-top: 6px; max-width: 62ch; }
+
+@media (min-width: 860px) {
+  .restaurant-page {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 64px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 32px;
+    align-items: start;
+  }
+  .scene { height: 300px; }
+  .scene svg { width: auto; margin: 0 auto; }
+  .side { display: block; position: sticky; top: 0; padding: 40px 0; }
+  .restaurant { padding: 0; }
+  .restaurant h1 { font-size: 3.25rem; }
+  .cta { position: static; padding: 28px 0 0; border: 0; }
+  .reviews { padding: 44px 0 48px; }
+  .review.mine { margin: 16px 0 0; border-radius: 10px; }
+  .notice { text-align: center; }
+  .site-footer { max-width: 1120px; margin: 0 auto; padding: 16px 32px 32px; }
+  .narrow { padding-top: 32px; }
+}
